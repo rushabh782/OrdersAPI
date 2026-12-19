@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
         public List<OrderItem> Items { get; set; }
-        public decimal TotalPrice { get; set; }
+        public decimal TotalPrice { get; set; }  
     }
 }
 

@@ -19,7 +19,6 @@ namespace OrdersAPI.Controllers
             this._orderService = orderService;
         }
  
-        //private static List<Order> _orders = new List<Order>();
 
         [HttpGet]
         public IActionResult GetOrders()
