@@ -1,4 +1,5 @@
-﻿using OrdersAPI.Models;
+﻿using OrdersAPI.Models.Domain;
+using OrdersAPI.Models.Request;
 using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Services

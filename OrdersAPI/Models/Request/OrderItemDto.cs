@@ -1,6 +1,6 @@
-﻿namespace OrdersAPI.Models
+﻿namespace OrdersAPI.Models.Request
 {
-    public class OrderItem
+    public class OrderItemDto
     {
         public int ProductId { get; set; }
         public int Quantity { get; set; }

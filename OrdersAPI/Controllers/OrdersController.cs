@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using OrdersAPI.Models;
-using OrdersAPI.Models.DTOs;
+using OrdersAPI.Models.Request;
+using OrdersAPI.Models.Response;
 using OrdersAPI.Services;
 using OrdersAPI.Services.Contracts;
 
@@ -30,7 +30,13 @@ namespace OrdersAPI.Controllers
                 TotalPrice = order.TotalPrice
             });
 
-            return Ok(response);
+            var finalResponse = new ApiResponse<IEnumerable<OrderResponse>>
+            {
+                Data = response,
+                Message = "Orders retrieved successfully"
+            };
+
+            return Ok(finalResponse);
         }
 
         [HttpGet("{id}")]
@@ -46,13 +52,19 @@ namespace OrdersAPI.Controllers
                     TotalPrice = order.TotalPrice
                 };
 
+                var finalResponse =new ApiResponse<OrderResponse>
+                {
+                    Data = response,
+                    Message = "Order retrieved successfully"
+                };
+
                 if(order == null)
                 {
                     return NotFound();
                 }
-                return Ok(order);
+                return Ok(finalResponse);
             } 
-            catch (ArgumentException ex)
+            catch (ArgumentException ex) 
             {
                 return BadRequest(ex.Message);
             }
@@ -79,7 +91,13 @@ namespace OrdersAPI.Controllers
                     TotalPrice = order.TotalPrice
                 };
 
-                return CreatedAtAction(nameof(GetOrder), new { id = response.Id }, order);
+                var finalResponse = new ApiResponse<OrderResponse>
+                {
+                    Data = response,
+                    Message = "Order created successfully"
+                };
+
+                return Ok(finalResponse);
             }
             catch (ArgumentException ex)
             {
