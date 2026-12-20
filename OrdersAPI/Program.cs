@@ -5,6 +5,7 @@ using OrdersAPI.Middleware;
 using OrdersAPI.Services.Contracts;
 using OrdersAPI.Services;
 using OrdersAPI.Validators;
+using OrdersAPI.Mappings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,11 @@ builder.Services.AddControllers(options =>
 );
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator>();
+
+builder.Services.AddAutoMapper(config =>
+{
+    config.AddProfile<OrderMappingProfile>();
+});
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
