@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models.Request;
 using OrdersAPI.Models.Response;
@@ -12,11 +13,13 @@ namespace OrdersAPI.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _orderService;
+        private readonly IMapper _mapper;
 
         //Dependency Injection
-        public OrdersController(IOrderService orderService)
+        public OrdersController(IOrderService orderService,IMapper mapper)
         {
             this._orderService = orderService;
+            _mapper = mapper;
         }
  
 
@@ -24,11 +27,8 @@ namespace OrdersAPI.Controllers
         public IActionResult GetOrders()
         {
             var orders = _orderService.GetOrders();
-            var response = orders.Select(order => new OrderResponse
-            {
-                Id = order.Id,
-                TotalPrice = order.TotalPrice
-            });
+
+            var response = _mapper.Map<List<OrderResponse>>(orders);
 
             var finalResponse = new ApiResponse<IEnumerable<OrderResponse>>
             {
@@ -46,11 +46,7 @@ namespace OrdersAPI.Controllers
             {
                 var order = _orderService.GetOrder(id);
 
-                var response = new OrderResponse
-                {
-                    Id = order.Id,
-                    TotalPrice = order.TotalPrice
-                };
+                var response = _mapper.Map<OrderResponse>(order);
 
                 var finalResponse =new ApiResponse<OrderResponse>
                 {

@@ -1,4 +1,5 @@
-﻿using OrdersAPI.Models.Domain;
+﻿using AutoMapper;
+using OrdersAPI.Models.Domain;
 using OrdersAPI.Models.Request;
 using OrdersAPI.Services.Contracts;
 
@@ -13,6 +14,13 @@ namespace OrdersAPI.Services
             new Product { Id = 2, Name = "Mouse", Price = 500 },
             new Product { Id = 3, Name = "Keyboard", Price = 1200 }
         };
+
+        private readonly IMapper _mapper;
+
+        public OrderService(IMapper mapper)
+        {
+            _mapper = mapper;
+        }
 
         public List<Order> GetOrders()
         {
@@ -61,6 +69,8 @@ namespace OrdersAPI.Services
                     ProductId = item.ProductId,
                     Quantity = item.Quantity,
                 });
+
+                orderItems.Add(_mapper.Map<OrderItem>(item));
             }
 
             var order = new Order
