@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using OrdersAPI.Data;
 using OrdersAPI.Models.Domain;
 using OrdersAPI.Models.Request;
 using OrdersAPI.Services.Contracts;
@@ -7,24 +8,19 @@ namespace OrdersAPI.Services
 {
     public class OrderService : IOrderService
     {
-        private static List<Order> _orders = new List<Order>();
-        private static List<Product> _products = new List<Product>()
-        {
-            new Product { Id = 1, Name = "Laptop", Price = 50000 },
-            new Product { Id = 2, Name = "Mouse", Price = 500 },
-            new Product { Id = 3, Name = "Keyboard", Price = 1200 }
-        };
-
+        private readonly AppDbContext _context;
         private readonly IMapper _mapper;
 
-        public OrderService(IMapper mapper)
+        public OrderService(IMapper mapper,AppDbContext context)
         {
             _mapper = mapper;
+            _context = context;
         }
 
         public List<Order> GetOrders()
         {
-            return _orders;
+            var orders = _context.Orders.ToList();
+            return orders;
         }
 
         public Order? GetOrder(int id)
@@ -34,7 +30,7 @@ namespace OrdersAPI.Services
                 throw new ArgumentException("Invalid order id");
             }
 
-            var order = _orders.FirstOrDefault(item => item.Id == id);
+            var order = _context.Orders.FirstOrDefault(item => item.Id == id);
 
             return order;
         }
@@ -57,30 +53,25 @@ namespace OrdersAPI.Services
                 {
                     throw new ArgumentException("Quantity must be greater than 0");
                 }
-                var product = _products.FirstOrDefault(i => i.Id == item.ProductId);
+                var product = _context.Products.FirstOrDefault(i => i.Id == item.ProductId);
                 if(product == null)
                 {
                     throw new ArgumentException($"Invalid Product Id: {item.ProductId}");
                 }
                 totalPrice += product.Price * item.Quantity;
 
-                orderItems.Add(new OrderItem
-                {
-                    ProductId = item.ProductId,
-                    Quantity = item.Quantity,
-                });
 
                 orderItems.Add(_mapper.Map<OrderItem>(item));
             }
 
             var order = new Order
             {
-                Id = _orders.Count + 1,
                 Items = orderItems,
                 TotalPrice = totalPrice
             };
 
-            _orders.Add(order);
+            _context.Orders.Add(order);
+            _context.SaveChanges();
 
             return order;
         }

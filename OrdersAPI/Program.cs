@@ -8,6 +8,7 @@ using OrdersAPI.Validators;
 using OrdersAPI.Mappings;
 using Microsoft.EntityFrameworkCore;
 using OrdersAPI.Data;
+using OrdersAPI.Models.Domain;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +46,26 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    context.Database.EnsureCreated();
+
+    if (context.Products.Any() == false)
+    {
+        context.Products.AddRange(
+            new Product { Name = "Product 1", Price = 10.99m },
+            new Product { Name = "Product 2", Price = 15.49m },
+            new Product { Name = "Product 3", Price = 7.99m }
+        );
+        context.SaveChanges();
+    }
+}
+
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
