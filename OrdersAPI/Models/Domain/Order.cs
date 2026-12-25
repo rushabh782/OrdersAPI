@@ -11,7 +11,8 @@ namespace OrdersAPI.Models.Domain
         public List<OrderItem> Items { get; set; }
 
         [Column(TypeName ="decimal(18,2)")]
-        public decimal TotalPrice { get; set; }  
+        public decimal TotalPrice { get; set; }
+        public string Status { get; set; } = "Created";
     }
 }
 
