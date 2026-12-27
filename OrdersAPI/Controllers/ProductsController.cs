@@ -21,11 +21,11 @@ namespace OrdersAPI.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetProducts()
+        public IActionResult GetProducts([FromQuery]int page = 1,[FromQuery] int pageSize = 10, [FromQuery] decimal? minPrice = null,[FromQuery] string? sortBy = null)
         {
-            var products = _productService.GetProducts();
+            var products = _productService.GetProducts(page, pageSize, minPrice, sortBy);
             var response = _mapper.Map<List<ProductResponse>>(products);
-
+             
             var finalResponse = new ApiResponse<List<ProductResponse>>
             {
                 Data = response,
