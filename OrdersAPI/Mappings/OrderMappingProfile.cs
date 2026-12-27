@@ -10,7 +10,9 @@ namespace OrdersAPI.Mappings
         public OrderMappingProfile()
         {
             CreateMap<OrderItemDto, OrderItem>();
-            CreateMap<Order,OrderResponse>();
+            CreateMap<Order,OrderResponseV1>();
+            CreateMap<Order,OrderResponseV2>()
+                .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.TotalPrice));
         }
     }
 }
