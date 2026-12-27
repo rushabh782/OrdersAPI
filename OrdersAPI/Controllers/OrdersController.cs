@@ -3,12 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models.Request;
 using OrdersAPI.Models.Response;
-using OrdersAPI.Services;
 using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/v1/orders")]
     [ApiController]
     public class OrdersController : ControllerBase
     {
@@ -28,9 +27,9 @@ namespace OrdersAPI.Controllers
         {
             var orders = _orderService.GetOrders();
 
-            var response = _mapper.Map<List<OrderResponse>>(orders);
+            var response = _mapper.Map<List<OrderResponseV1>>(orders);
 
-            var finalResponse = new ApiResponse<IEnumerable<OrderResponse>>
+            var finalResponse = new ApiResponse<IEnumerable<OrderResponseV1>>
             {
                 Data = response,
                 Message = "Orders retrieved successfully"
@@ -46,9 +45,9 @@ namespace OrdersAPI.Controllers
             {
                 var order = _orderService.GetOrder(id);
 
-                var response = _mapper.Map<OrderResponse>(order);
+                var response = _mapper.Map<OrderResponseV1>(order);
 
-                var finalResponse =new ApiResponse<OrderResponse>
+                var finalResponse =new ApiResponse<OrderResponseV1>
                 {
                     Data = response,
                     Message = "Order retrieved successfully"
@@ -81,13 +80,13 @@ namespace OrdersAPI.Controllers
             {
                 var order = _orderService.CreateOrder(request);
 
-                var response = new OrderResponse
+                var response = new OrderResponseV1
                 {
                     Id = order.Id,
                     TotalPrice = order.TotalPrice
                 };
 
-                var finalResponse = new ApiResponse<OrderResponse>
+                var finalResponse = new ApiResponse<OrderResponseV1>
                 {
                     Data = response,
                     Message = "Order created successfully"
