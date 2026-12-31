@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models.Request;
@@ -9,6 +10,7 @@ namespace OrdersAPI.Controllers
 {
     [Route("api/v2/orders")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class OrdersV2Controller : ControllerBase
     {
         private readonly IOrderService _orderService;
