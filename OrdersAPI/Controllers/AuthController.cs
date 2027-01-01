@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using OrdersAPI.Models.Request;
+using OrdersAPI.Services.Contracts;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -12,30 +13,36 @@ namespace OrdersAPI.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
+        private readonly IUserService _userService;
+
+        public AuthController(IUserService userService)
+        {
+            _userService = userService;
+        }
+
+        [HttpPost("register")]
+        public IActionResult Register(RegisterRequest request)
+        {
+            _userService.CreateUser(request.Username, request.Password);
+            return Ok();
+        }
+
         [HttpPost("login")]
         public IActionResult Login(LoginRequest request)
         {
+            var user = _userService.Authenticate(request.Username, request.Password);
 
-            string role = null;
-
-            if (request.Username == "admin" && request.Password == "password")
-            {
-                role = "Admin";
-            }
-            else if (request.Username == "user" && request.Password == "password")
-            {
-                role = "User";
-            }
-            else
+            if(user == null)
             {
                 return Unauthorized();
             }
+            
 
             //claims generation (identity is defined here)
             var claims = new[]
             {
                 new Claim(ClaimTypes.Name, request.Username),
-                new Claim(ClaimTypes.Role, role)
+                new Claim(ClaimTypes.Role, user.Role)
             };
 
             //generate JWT token
