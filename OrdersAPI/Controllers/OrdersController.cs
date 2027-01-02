@@ -44,7 +44,11 @@ namespace OrdersAPI.Controllers
         public IActionResult GetOrder([FromRoute] int id)
         {
             try
+            { 
+                if(id == -1)
             {
+                throw new Exception("Simulated failure");
+            }
                 var order = _orderService.GetOrder(id);
 
                 var response = _mapper.Map<OrderResponseV1>(order);

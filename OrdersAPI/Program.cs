@@ -12,6 +12,7 @@ using OrdersAPI.Models.Domain;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +27,7 @@ builder.Services.AddControllers(options =>
 builder.Services.AddDbContext<AppDbContext>(options =>
   options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+var jwtKey = builder.Configuration["Jwt:Key"];
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -36,7 +38,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes("this-is-a-very-strong-secret-key-12345"))
+                Encoding.UTF8.GetBytes(jwtKey))
         };
     });
 
@@ -66,26 +68,27 @@ builder.Services.AddCors(options =>
     policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
 
+
+builder.Services.AddRateLimiter(options =>
+{ 
+    options.AddFixedWindowLimiter("fixed", opt =>
+    {
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromSeconds(10);
+    });
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            message = "Too many requests. Please try again later."
+        }, token);
+    };
+});
+
 var app = builder.Build();
-
-
-
-//using (var scope = app.Services.CreateScope())
-//{
-//    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-//    context.Database.EnsureCreated();
-
-//    if (context.Products.Any() == false)
-//    {
-//        context.Products.AddRange(
-//            new Product { Name = "Product 1", Price = 10.99m },
-//            new Product { Name = "Product 2", Price = 15.49m },
-//            new Product { Name = "Product 3", Price = 7.99m }
-//        );
-//        context.SaveChanges();
-//    }
-//}
-
 
 
 // Configure the HTTP request pipeline.
@@ -105,8 +108,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseRateLimiter();
 
-app.MapControllers();
+app.MapControllers().RequireRateLimiting("fixed");
 
 app.Run();
 

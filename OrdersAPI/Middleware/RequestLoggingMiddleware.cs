@@ -9,14 +9,27 @@
 
         public async Task InvokeAsync(HttpContext context)
         {
-            //some logic - Request
-            Console.WriteLine("Before Request");
+            try
+            {
+                //some logic - Request
+                Console.WriteLine($"Request: {context.Request.Path}");
 
-            //call the next middleware
-            await _next(context);
+                //call the next middleware
+                await _next(context);
 
-            //some logic - Response
-            Console.WriteLine("After Response");
+                //some logic - Response
+                Console.WriteLine($"Response : {context.Response.StatusCode}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error : {ex.Message}");
+                context.Response.StatusCode = 500;
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    message = "Something went wrong"
+                });
+            }
         }
     }
 }
